@@ -2,6 +2,16 @@
 
 Export one conversation to UTF-8 Markdown for reading or handing to a local agent. Run these commands from this directory with Nix flakes enabled.
 
+## Private Grok conversations
+
+Unzip the account export locally. Select one conversation by ID or omit
+--id for a single chat. Keep private files outside version control.
+
+```sh
+nix develop -c deno task run --grok fixtures/grok.json
+nix develop -c deno task run --grok ~/Downloads/prod-grok-backend.json --id xyz789 -o ~/grok.md
+```
+
 ## Grok share links
 
 ```sh

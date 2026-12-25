@@ -1,0 +1,20 @@
+{
+  "conversations": [
+    {
+      "conversation": { "conversationId": "G", "title": "Greeting" },
+      "responses": [
+        {
+          "response": { "responseId": "p", "sender": "human", "message": "Hi" }
+        },
+        {
+          "response": {
+            "responseId": "t",
+            "parentResponseId": "p",
+            "sender": "assistant",
+            "message": "Hello"
+          }
+        }
+      ]
+    }
+  ]
+}
