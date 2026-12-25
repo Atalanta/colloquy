@@ -1,0 +1,13 @@
+{
+  "imports": {
+    "playwright": "npm:playwright-core@1.49.1",
+    "cli": "jsr:@std/cli@1/parse-args"
+  },
+  "tasks": {
+    "run": "deno run -A main.ts"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "dom"]
+  },
+  "nodeModulesDir": "none"
+}

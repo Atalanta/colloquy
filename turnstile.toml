@@ -1,0 +1,2 @@
+check = "nix develop -c bash -c 'deno check main.ts && deno lint && deno test -A'"
+lenses = "javascript"
