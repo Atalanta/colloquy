@@ -1,0 +1,68 @@
+[
+  {
+    "id": "A",
+    "title": "Delta",
+    "url": "https://example.org/",
+    "create_time": 0,
+    "update_time": 2,
+    "current_node": "c",
+    "mapping": {
+      "r": { "parent": null, "message": null, "children": ["q"] },
+      "q": {
+        "parent": "r",
+        "children": ["b", "a"],
+        "message": {
+          "id": "m",
+          "create_time": 0,
+          "update_time": 2,
+          "url": "https://example.org/",
+          "author": { "role": "user" },
+          "content": { "parts": ["Show $δ$ from [Doc](https://example.org/)."] }
+        }
+      },
+      "a": {
+        "parent": "q",
+        "children": [],
+        "message": {
+          "id": "a",
+          "author": { "role": "assistant" },
+          "content": { "parts": ["Alternative"] }
+        }
+      },
+      "b": {
+        "parent": "q",
+        "children": ["c"],
+        "message": {
+          "id": "b",
+          "author": { "role": "assistant" },
+          "content": { "content_type": "code", "text": "δ" }
+        }
+      },
+      "c": {
+        "parent": "b",
+        "children": [],
+        "message": {
+          "id": "c",
+          "author": { "role": "user" },
+          "content": {
+            "parts": ["Image", { "content_type": "image_asset_pointer" }]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "B",
+    "title": "Beta",
+    "mapping": {
+      "s": {
+        "parent": null,
+        "children": [],
+        "message": {
+          "author": { "role": "user" },
+          "content": { "parts": ["Other"] }
+        }
+      }
+    }
+  }
+]

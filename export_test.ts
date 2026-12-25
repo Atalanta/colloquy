@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { grok } from "./grok.ts";
-
+import { chatgpt } from "./chatgpt.ts";
 import { fence } from "./conversation.ts";
 const SHARE = new URL("./fixtures/share.html", import.meta.url).href;
 async function run(...args: string[]) {
@@ -37,13 +37,25 @@ Deno.test("share links, code, title and source", async () => {
     ]
   ) assert.ok(out.includes(part), out);
 });
+Deno.test("one ChatGPT tree matches sample on stdout and disk", async () => {
+  const args = ["--chatgpt", "fixtures/chatgpt.json", "--id", "A"];
+  const file = await Deno.makeTempFile();
+  try {
+    const out = await success(...args);
+    assert.equal(out, await Deno.readTextFile("sample.md"));
+    assert.equal(await success(...args, "-o", file), "");
+    assert.deepEqual(await Deno.readFile(file), new TextEncoder().encode(out));
+  } finally {
+    await Deno.remove(file);
+  }
+});
 Deno.test("private Grok", async () => {
   assert.equal(
     await success("--grok", "fixtures/grok.json"),
     "# Greeting\n\nProvider=Grok | ID=G\n\n## User\n\nID=p\n\nHi\n\n## Grok\n\nID=t | Parent=p\n\nHello\n",
   );
 });
-for (const flag of ["--grok"]) {
+for (const flag of ["--chatgpt", "--grok"]) {
   Deno.test(
     flag + " rejects invalid or ambiguous input before writing",
     async () => {
@@ -98,6 +110,21 @@ Deno.test("Grok extended JSON dates preserve exact milliseconds", () => {
   assert.equal(c.created, "1738000000000");
   assert.equal(c.updated, "1738000000001");
   assert.equal(c.messages[0].created, "2025-01-01");
+});
+Deno.test("unknown array parts leave surrounding text intact", () => {
+  const c = chatgpt({
+    mapping: {
+      q: {
+        parent: null,
+        children: [],
+        message: {
+          author: { role: "user" },
+          content: { parts: ["first", ["x"], "last"] },
+        },
+      },
+    },
+  });
+  assert.equal(c.messages[0].body, "first\n[unsupported content]\nlast");
 });
 Deno.test("share metadata and nested fence match local rendering", async () => {
   const out = await success(SHARE);

@@ -1,6 +1,6 @@
 import { parseArgs } from "cli";
 import { markdown } from "./conversation.ts";
-
+import { chatgpt } from "./chatgpt.ts";
 import { grok } from "./grok.ts";
 
 function parse(text: string): unknown {
@@ -12,22 +12,22 @@ function parse(text: string): unknown {
 }
 async function main() {
   const usage =
-    "usage: colloquy (<share-url> [--headed] [--html] | --grok FILE [--id ID]) [-o FILE]";
+    "usage: colloquy (<share-url> [--headed] [--html] | (--grok FILE | --chatgpt FILE) [--id ID]) [-o FILE]";
   const args = parseArgs(Deno.args, {
-    string: ["o", "id", "grok"],
+    string: ["o", "id", "grok", "chatgpt"],
     boolean: ["headed", "html"],
-    collect: ["id", "grok", "o"],
+    collect: ["id", "chatgpt", "grok", "o"],
     unknown(arg) {
       if (!arg.startsWith("-")) return true;
       throw new Error(usage);
     },
   });
-  const { grok: g, id, o } = args;
+  const { grok: g, chatgpt: c, id, o } = args;
   if (
-    g.length + args._.length !== 1 || id.length > 1 ||
-    o.length > 1 || [...g, ...id, ...o].includes("")
+    g.length + c.length + args._.length !== 1 || id.length > 1 ||
+    o.length > 1 || [...g, ...c, ...id, ...o].includes("")
   ) throw new Error(usage);
-  const path = g[0];
+  const path = g[0] ?? c[0];
   let text: string;
   if (path) {
     if (args.headed || args.html) throw new Error(usage);
@@ -42,8 +42,8 @@ async function main() {
         if (!(e instanceof Deno.errors.NotFound)) throw e;
       }
     }
-
-    text = markdown(grok(parse(await Deno.readTextFile(path)), id[0]));
+    const provider = g.length ? grok : chatgpt;
+    text = markdown(provider(parse(await Deno.readTextFile(path)), id[0]));
   } else {
     if (id.length || typeof args._[0] !== "string") throw new Error(usage);
     const { share } = await import("./share.ts");
